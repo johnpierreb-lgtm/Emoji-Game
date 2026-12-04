@@ -45,7 +45,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 <body>
 <div id="nieve"></div>
 <div class="game">
-  <div class="test-banner">🧪 MODO TEST - 60 SEGUNDOS POR PELÍCULA - SIN OPCIONES</div>
+  <div class="test-banner">🧪 MODO TEST - 60 SEGUNDOS - SIN OPCIONES</div>
   <div class="header">
     <div class="snow-header">❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄</div>
     <h1>🎄 DÍA 6 - <span>ADIVINA LA PELÍCULA</span> 🎄</h1>
@@ -61,7 +61,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     </div>
     <div id="formInicio">
       <h3>🎬 ¡Adivina con Emojis!</h3>
-      <p style="color:#666;font-size:14px">❄️ Mira los emojis y <b>escribe</b> qué película navideña es. Sin opciones. Solo 1 intento. Tienes <b>1 minuto por película</b>. Cada correcta vale 20 pts. Tu puntaje se guarda solo al final.</p>
+      <p style="color:#666;font-size:14px">❄️ Mira los emojis y <b>escribe</b> qué película es. Sin opciones. Solo 1 intento. Tienes <b>1 minuto por película</b>. Cada correcta vale 20 pts.</p>
       <input id="nombre" placeholder="Ej: Juan Perez">
       <button class="btn btn-red" id="btnStart">🎮 EMPEZAR CONCURSO</button>
       <button class="btn btn-green btn-respuestas" onclick="mostrarRespuestas('respuestasInicio2')">📖 VER TODAS LAS RESPUESTAS</button>
@@ -81,7 +81,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     <div class="timer-text" id="timerText">60s</div>
     <h3 style="text-align:center">¿Qué película es? Escríbela</h3>
     <div class="emoji-big" id="emojiPregunta"></div>
-    <input id="respuestaInput" placeholder="Escribe la película aquí..." autocomplete="off" autocapitalize="words">
+    <input id="respuestaInput" placeholder="Escribe la película aquí..." autocomplete="off">
     <button class="btn btn-red" id="btnResponder">✅ RESPONDER Y SIGUIENTE</button>
     <div class="feedback" id="feedback"></div>
     <p style="text-align:center;color:#888;font-size:12px;margin-top:10px">⏱️ 1 minuto por película • 20 pts por acierto • Sin opciones ❄️</p>
@@ -98,7 +98,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
   </div>
 </div>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfaJR_-x8xpQfNVl0QYj-s0GSJlKv2EN0doGw91SR_9LwLlvRy6hoo_ecdWqJJeznSjg/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 const MODO_TEST = true;
 async function enviarASheet(payload){
   try{
@@ -122,17 +122,14 @@ async function enviarASheet(payload){
     cont.appendChild(s);
   }
 })();
-// SIN OPCIONES: solo emoji + respuestas aceptadas
 const PREGUNTAS = [
-  {emoji:"🏠👦😱🎄🕵️‍♂️🕵️‍♂️", correcta:"Mi Pobre Angelito (Home Alone)", aceptadas:["mi pobre angelito","pobre angelito","home alone","solo en casa","mi pobre angelito 1"], t:60},
-  {emoji:"💚😠🎄🎁🏔️🐶", correcta:"El Grinch", aceptadas:["el grinch","grinch","how the grinch stole christmas","el grinch que robo la navidad"], t:60},
+  {emoji:"🏠👦😱🎄🕵️‍♂️🕵️‍♂️", correcta:"Mi Pobre Angelito (Home Alone)", aceptadas:["mi pobre angelito","pobre angelito","home alone","solo en casa"], t:60},
+  {emoji:"💚😠🎄🎁🏔️🐶", correcta:"El Grinch", aceptadas:["el grinch","grinch"], t:60},
   {emoji:"🚂❄️🎅🔔🌙", correcta:"El Expreso Polar", aceptadas:["el expreso polar","expreso polar","the polar express","polar express"], t:60},
-  {emoji:"🎃💀➡️🎄🎅", correcta:"El Extraño Mundo de Jack", aceptadas:["el extraño mundo de jack","extraño mundo de jack","the nightmare before christmas","nightmare before christmas","pesadilla antes de navidad","el extrano mundo de jack"], t:60},
+  {emoji:"🎃💀➡️🎄🎅", correcta:"El Extraño Mundo de Jack", aceptadas:["el extraño mundo de jack","extraño mundo de jack","the nightmare before christmas","nightmare before christmas"], t:60},
   {emoji:"🎅📜👨‍👦🦌", correcta:"Santa Clausula", aceptadas:["santa clausula","santa claus","the santa clause","santa clause"], t:60},
 ];
-function normalizar(txt){
-  return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ");
-}
+function normalizar(txt){ return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," "); }
 function esCorrecta(respuesta, pregunta){
   const r = normalizar(respuesta);
   if(!r) return false;
@@ -145,9 +142,7 @@ function actualizarVisibilidadRespuestas(){
   const avisoFinal = document.getElementById('avisoRespuestasFinal');
   if(avisoInicio) avisoInicio.style.display = cerrado ? 'none' : 'block';
   if(avisoFinal) avisoFinal.style.display = cerrado ? 'none' : 'block';
-  if(!cerrado){
-    ['respuestasInicio','respuestasInicio2','respuestasFinal'].forEach(id=>{ const el = document.getElementById(id); if(el) el.innerHTML = ''; });
-  }
+  if(!cerrado){ ['respuestasInicio','respuestasInicio2','respuestasFinal'].forEach(id=>{ const el = document.getElementById(id); if(el) el.innerHTML = ''; }); }
 }
 function mostrarRespuestas(idContenedor){
   if(estadoConcurso() !== 'CERRADO'){ alert('🔒 Las respuestas solo se podrán ver cuando finalice el concurso, el 6 de Dic a las 11:59 PM.'); return; }
@@ -171,13 +166,7 @@ function actualizarCountdown(){
     if(!el) return;
     if(estado==='ABIERTO'){
       if(MODO_TEST){ el.textContent = '🧪 MODO TEST - Abierto para probar'; }
-      else {
-        const h = horaPeru();
-        const faltaH = 23 - h.getHours();
-        const faltaM = 59 - h.getMinutes();
-        const faltaS = 59 - h.getSeconds();
-        el.textContent = `⏰ Cierra hoy a las 11:59 PM - Falta ${faltaH}h ${faltaM}m ${faltaS}s`;
-      }
+      else { const h = horaPeru(); el.textContent = `⏰ Cierra hoy a las 11:59 PM - Falta ${23-h.getHours()}h ${59-h.getMinutes()}m ${59-h.getSeconds()}s`; }
       document.getElementById('formInicio').style.display='block';
       document.getElementById('bloqueoHora').style.display='none';
     } else if(estado==='NO_ABRE'){
@@ -191,24 +180,19 @@ function actualizarCountdown(){
       document.getElementById('formInicio').style.display='none';
       document.getElementById('bloqueoHora').style.display='block';
       document.getElementById('tituloBloqueo').textContent='⏰ ¡Concurso Terminado!';
-      document.getElementById('textoBloqueo').textContent='El concurso cerró el 6 de Diciembre a las 11:59 PM. Estos son los ganadores:';
+      document.getElementById('textoBloqueo').textContent='El concurso cerró el 6 de Diciembre a las 11:59 PM.';
     }
     actualizarVisibilidadRespuestas();
   }catch(e){ console.log(e); }
 }
 actualizarCountdown();
 setInterval(actualizarCountdown, 1000);
-let nombre="", idx=0, score=0, timer;
-let yaGuardado = false;
-let yaRespondio = false;
+let nombre="", idx=0, score=0, timer, yaGuardado=false, yaRespondio=false;
 document.getElementById('btnStart').onclick = async ()=>{
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 6 de Diciembre hasta las 11:59 PM'); return; }
   nombre = document.getElementById('nombre').value.trim();
   if(nombre.length<3){ document.getElementById('msg1').textContent='Escribe tu nombre completo'; return; }
-  if(localStorage.getItem('dia6_bloqueado')){
-    document.getElementById('msg1').textContent='❌ Ya jugaste desde este dispositivo.';
-    return;
-  }
+  if(localStorage.getItem('dia6_bloqueado')){ document.getElementById('msg1').textContent='❌ Ya jugaste desde este dispositivo.'; return; }
   document.getElementById('msg1').textContent='Verificando...';
   try{
     const controller = new AbortController();
@@ -251,8 +235,7 @@ function showQ(){
   document.getElementById('respuestaInput').value='';
   document.getElementById('feedback').textContent='';
   document.getElementById('respuestaInput').focus();
-  let total=p.t;
-  let left=total;
+  let total=p.t; let left=total;
   document.getElementById('timerBar').style.width='100%';
   document.getElementById('timerText').textContent = left + 's';
   clearInterval(timer);
@@ -271,8 +254,7 @@ function endGame(){
   actualizarVisibilidadRespuestas();
   if(!yaGuardado){
     yaGuardado = true;
-    const payload={tipoConcurso:'DIA6_ACTUALIZAR', nombre:nombre, puntaje:score, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})};
-    enviarASheet(payload);
+    enviarASheet({tipoConcurso:'DIA6_ACTUALIZAR', nombre:nombre, puntaje:score, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
     document.getElementById('msgGuardado').textContent = `✅ Puntaje guardado automáticamente: ${score} pts`;
   }
 }
