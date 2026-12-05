@@ -100,6 +100,10 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 const MODO_TEST = true;
+// Para probar cómo se verá al cerrar, abre el juego con ?ver=cerrado al final de la URL
+// Ej: tu-juego.html?ver=cerrado
+const PARAMS = new URLSearchParams(location.search);
+const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
 async function enviarASheet(payload){
   try{
     const url = SCRIPT_URL + '?tipoConcurso=' + encodeURIComponent(payload.tipoConcurso) + '&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
@@ -152,6 +156,7 @@ function mostrarRespuestas(idContenedor){
 }
 function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
 function estadoConcurso(){
+  if(SIMULAR_CIERRE) return 'CERRADO';
   if(MODO_TEST) return 'ABIERTO';
   const h = horaPeru();
   const esDia6 = (h.getDate()===6 && h.getMonth()===11);
