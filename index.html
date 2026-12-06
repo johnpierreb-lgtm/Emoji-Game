@@ -75,7 +75,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
       </div>
 
       <p id="msg1" style="color:#C1272D;font-weight:700;text-align:center;margin-top:10px"></p>
-      <button class="btn btn-white" onclick="localStorage.removeItem('dia6_bloqueado'); localStorage.removeItem('dia6_terminado'); localStorage.removeItem('dia6_progreso'); alert('Bloqueo y progreso borrados, puedes probar de nuevo'); location.reload();">🔄 Borrar mi bloqueo para probar de nuevo</button>
+      <!-- BOTON BORRAR BLOQUEO ELIMINADO -->
     </div>
     <div id="ranking" style="margin-top:20px">
       <h3 style="text-align:center;margin-bottom:10px"><span class="live-dot"></span>🏆 RANKING EN VIVO</h3>
@@ -113,6 +113,13 @@ const MODO_TEST = false;
 // Ej: tu-juego.html?ver=cerrado
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
+
+// MODO SECRETO PARA PROBAR: agrega ?reset=1 a la URL para borrar tu bloqueo
+if(PARAMS.get('reset') === '1'){
+  localStorage.removeItem('dia6_bloqueado');
+  localStorage.removeItem('dia6_terminado');
+  localStorage.removeItem('dia6_progreso');
+}
 
 // ===== MÚSICA =====
 const musica = document.getElementById('musicaFondo');
