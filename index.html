@@ -100,8 +100,9 @@ a { color: #ffd879; }
 </div>
 
 <script>
-// ===== COPIADO DEL SCRIPT DEL DÍA 6 - ADAPTADO A DÍA 8 =====
+// ===== SCRIPT DÍA 6 COPIADO Y ARREGLADO PARA DÍA 8 =====
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
+// PARA PROBAR HOY cambia a true, cuando ya funcione lo vuelves a false
 const MODO_TEST = false;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
@@ -117,7 +118,6 @@ function estadoConcurso(){
   if(MODO_TEST) return 'ABIERTO';
   const h = horaPeru();
   const esDia8 = (h.getDate()===8 && h.getMonth()===11);
-  // Día 8 abre a las 10 AM
   if(esDia8 && h.getHours() >= 10) return 'ABIERTO';
   if(h < new Date(h.getFullYear(),11,8,10,0,0)) return 'NO_ABRE';
   return 'CERRADO';
@@ -150,11 +150,15 @@ function actualizarCountdown(){
 actualizarCountdown();
 setInterval(actualizarCountdown, 1000);
 
+// ===== FUNCIÓN QUE SÍ GUARDA - ARREGLADA =====
 async function enviarASheet(payload){
   try{
-    const url = SCRIPT_URL + '?tipoConcurso=' + encodeURIComponent(payload.tipoConcurso) + '&concurso=dia8&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
-    fetch(url, {mode:'no-cors', keepalive:true}).catch(()=>{});
-  }catch(e){}
+    const url = SCRIPT_URL + '?action=save&concurso=dia8&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
+    const r = await fetch(url);
+    const d = await r.json();
+    console.log("Guardado:", d);
+    return d;
+  }catch(e){ console.log("Error guardar:", e); }
 }
 
 // ===== JUEGO MYSTERY TEAMMATE DÍA 8 =====
@@ -212,8 +216,8 @@ async function startGame(){
   document.getElementById("mysteryImg").src = GRINCH_IMAGE;
   renderClues(); updateZoomOut(); startTimer();
   localStorage.setItem('dia8_bloqueado', name);
-  // Guardar INICIO como en Día 6 - aparece en el Sheet como JUGANDO
-  enviarASheet({tipoConcurso:'DIA8_INICIO', nombre:name, puntaje:0, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+  // Guarda INICIO - aparece en el Sheet como JUGANDO
+  fetch(SCRIPT_URL + '?action=save&tipoConcurso=DIA8_INICIO&concurso=dia8&nombre=' + encodeURIComponent(name) + '&puntaje=0&t=' + Date.now()).catch(()=>{});
 }
 function startTimer(){
   updateTimerDisplay();
@@ -299,14 +303,11 @@ function finishGame(){
     endGameSave(0, guess);
   }
 }
-function endGameSave(score, guess){
-  // Como en Día 6: solo al terminar se bloquea y se actualiza el puntaje
+async function endGameSave(score, guess){
   localStorage.setItem('dia8_terminado', currentPlayer);
   if(!yaGuardado){
     yaGuardado = true;
-    enviarASheet({tipoConcurso:'DIA8_ACTUALIZAR', nombre:currentPlayer, puntaje:score, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
-    // Guardar también la respuesta en la columna D vía el script anterior si quieres verla
-    // El Apps Script de arriba guarda el puntaje, la respuesta queda en el mensaje del juego
+    await enviarASheet({nombre:currentPlayer, puntaje:score, guess:guess, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
   }
   loadRanking();
 }
